@@ -1,0 +1,17 @@
+{
+    "Staff": [
+        "access-admin",
+        "create-menu",
+        "create-permission",
+        "create-theme-option",
+        "delete-menu",
+        "delete-permission",
+        "delete-theme-option",
+        "update-menu",
+        "update-permission",
+        "update-theme-option",
+        "view-menu",
+        "view-permission",
+        "view-theme-option"
+    ]
+}

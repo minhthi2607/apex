@@ -1,0 +1,16 @@
+[
+    {
+        "key": "user",
+        "name": "User",
+        "link": "users",
+        "order": "5",
+        "parent_key": null,
+        "image": "menus\/1750322106_users.svg",
+        "image_active": "menus\/1750322106_user-active1.png",
+        "is_heading": "0",
+        "roles": [
+            "Admin",
+            "Staff"
+        ]
+    }
+]
