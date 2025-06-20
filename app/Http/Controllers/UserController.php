@@ -71,6 +71,9 @@ class UserController extends Controller
             'profile_photo_path' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2000',
             'company'           => 'nullable',
             'position'          => 'nullable',
+            'affiliation'       => 'nullable',
+            'company_web'       =>  'nullable',
+            'address'           =>  'nullable'
         ], [
             'first_name.required'      => 'Please enter a First Name.',
             'last_name.required'       => 'Please enter a Last Name.',
@@ -102,6 +105,10 @@ class UserController extends Controller
             'company'            => $request->company,
             'position'           => $request->position,
             'profile_photo_path' => $avatarPath,
+            'role_id'           => $request->role,
+            'affiliation'       => $request->affiliation,
+            'company_web'       => $request->company_web,
+            'address'           =>  $request->address
         ]);
 
         $role = Role::find($request->role);

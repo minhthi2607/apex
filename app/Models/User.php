@@ -35,6 +35,10 @@ class User extends Authenticatable
         'username',
         'company',
         'position',
+        'affiliation',
+        'company_web',
+        'address',
+        'role_id'
     ];
 
     /**

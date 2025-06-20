@@ -283,7 +283,21 @@ border-radius: 0.708rem;
 }
 .logo-nav{
   width: 120px;
-height: 50px;
+  height: 50px;
+}
+.border-bottom{
+  border-bottom: 1px solid #DBDADE;
+}
+.pt-24{
+  padding-top: 1.5rem!important;
+}
+.btn{
+  border-radius: 0.75rem;
+ background: linear-gradient(83deg, #6143D4 18.24%, #1F88EE 77.96%)!important;
+}
+
+.uppercase{
+  text-transform: uppercase;
 }
 @media (max-width: 575px) {
   .go-box{

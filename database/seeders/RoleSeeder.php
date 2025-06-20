@@ -39,7 +39,7 @@ class RoleSeeder extends Seeder
             $this->command->info("Permissions seeded successfully!");
         }
 
-        $adminRole = Role::firstOrCreate(['name' => 'Super Admin']);
+        $adminRole = Role::firstOrCreate(['name' => 'Admin']);
         $adminPermissions = Permission::pluck('name')->toArray();
         $adminRole->syncPermissions($adminPermissions);
 

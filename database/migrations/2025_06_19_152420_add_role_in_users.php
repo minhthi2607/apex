@@ -19,6 +19,9 @@ return new class extends Migration
                 ->references('id')
                 ->on('roles')
                 ->onDelete('set null');
+            $table->string('affiliation')->nullable()->after('position');
+            $table->string('company_web')->nullable()->after('affiliation');
+            $table->string('address')->nullable()->after('company_web');
 
         });
 
@@ -34,7 +37,9 @@ return new class extends Migration
             //
             $table->dropForeign(['role_id']);
             $table->dropColumn('role_id');
-            $table->dropColumn('avatar');
+            $table->dropColumn('affiliation');
+            $table->dropColumn('company_web');
+            $table->dropColumn('address');
         });
     }
 };
