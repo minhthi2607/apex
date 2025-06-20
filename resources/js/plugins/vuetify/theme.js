@@ -5,6 +5,7 @@ export const themes = {
     dark: false,
     colors: {
       primary: staticPrimaryColor,
+
       "on-primary": "#fff",
       "primary-darken-1": "#675DD8",
       secondary: "#808390",
@@ -43,6 +44,8 @@ export const themes = {
       "expansion-panel-text-custom-bg": "#fafafa",
     },
     variables: {
+      "background-gradient":
+        "linear-gradient(83deg, #6143D4 18.24%, #1F88EE 77.96%)",
       "code-color": "#d400ff",
       "overlay-scrim-background": "#2F2B3D",
       "tooltip-background": "#2F2B3D",

@@ -5,7 +5,10 @@
       <!-- 👉 Widgets -->
 
       <VCard class="mb-6">
-        <VCardText class="d-flex flex-wrap gap-4">
+        <VCardText class="border-bottom pt-24 pb-1 mb-5">
+          <h4 class="text-header">User Account</h4>
+        </VCardText>
+        <VCardText class="d-flex flex-wrap gap-4 border-bottom">
           <div class="me-3 d-flex gap-3">
             <AppSelect
               :model-value="itemsPerPage"
@@ -31,6 +34,7 @@
             </div>
             <!-- 👉 Add user button -->
             <VBtn
+              style="background: var(--v-background-gradient)"
               prepend-icon="tabler-plus"
               @click="isAddNewUserDrawerVisible = true"
             >
@@ -96,13 +100,13 @@
 
           <!-- Actions -->
           <template #item.actions="{ item }">
-            <IconBtn @click="detailUser(item.id)">
+            <!-- <IconBtn @click="detailUser(item.id)">
               <VIcon icon="tabler-eye" />
             </IconBtn>
 
             <IconBtn @click="editlUser(item.id)">
               <VIcon icon="tabler-pencil" />
-            </IconBtn>
+            </IconBtn> -->
 
             <IconBtn @click="deleteUser(item.id)">
               <VIcon icon="tabler-trash" />
@@ -125,35 +129,37 @@
 
           <!-- role -->
           <template #item.role="{ item }">
-            <img
-              v-if="item.role?.id === 1"
-              src="/images/icons/super_admin.png"
-              width="30"
-              height="30"
-              alt="Admin"
-            />
-            <img
-              v-else-if="item.role?.id === 2"
-              src="/images/icons/staff.svg"
-              width="16"
-              height="16"
-              alt="Staff"
-            />
-            <img
-              v-else-if="item.role?.id === 3"
-              src="/images/icons/customer.svg"
-              width="16"
-              height="16"
-              alt="Customer"
-            />
-            <img
-              v-else-if="item.role?.id === 4"
-              src="/images/icons/user.svg"
-              width="16"
-              height="16"
-              alt="User"
-            />
-            <span>{{ item.role?.name ?? "—" }}</span>
+            <div class="d-flex align-center gap-1">
+              <img
+                v-if="item.role?.id === 1"
+                src="/images/super_admin.png"
+                width="30"
+                height="30"
+                alt="Admin"
+              />
+              <img
+                v-else-if="item.role?.id === 2"
+                src="/images/staff.svg"
+                width="16"
+                height="16"
+                alt="Staff"
+              />
+              <img
+                v-else-if="item.role?.id === 3"
+                src="/images/customer.svg"
+                width="16"
+                height="16"
+                alt="Customer"
+              />
+              <img
+                v-else-if="item.role?.id === 4"
+                src="/images/user.svg"
+                width="16"
+                height="16"
+                alt="User"
+              />
+              <span>{{ item.role?.name ?? "—" }}</span>
+            </div>
           </template>
         </VDataTableServer>
         <!-- SECTION -->
@@ -166,6 +172,30 @@
       />
     </section>
   </Layout>
+  <VDialog v-model="isDeleteDialogOpen" persistent width="400">
+    <DialogCloseBtn @click="isDeleteDialogOpen = !isDeleteDialogOpen" />
+
+    <VCard class="px-8 py-8">
+      <VCardTitle>
+        <h4 class="text-center">Delete User</h4>
+      </VCardTitle>
+      <div class="text-center uppercase text-base">
+        user deleted can’t be restored
+      </div>
+      <VSpacer />
+      <div class="d-flex justify-center gap-1 mt-5">
+        <VBtn color="secondary" @click="isDeleteDialogOpen = false"
+          >Cancel</VBtn
+        >
+        <VBtn
+          color="error"
+          @click="confirmDeleteUser"
+          prepend-icon="tabler-trash"
+          >Delete</VBtn
+        >
+      </div>
+    </VCard>
+  </VDialog>
 </template>
 <script setup>
 import { Head, router, Link } from "@inertiajs/vue3";
@@ -189,9 +219,9 @@ const headers = [
   // { title: "ID", key: "id" },
   // { title: "Name", key: "name" },
   // { title: "Email", key: "email" },
-  { title: "User", key: "user", sortable: false },
+  { title: "User", key: "user", sortable: true },
   { title: "Created At", key: "created_at", sortable: true },
-  { title: "Role", key: "role" },
+  { title: "Role", key: "role", sortable: true },
   { title: "Actions", key: "actions", sortable: false },
 ];
 
@@ -233,38 +263,38 @@ const updateOptions = (options) => {
   itemsPerPage.value = options.itemsPerPage;
 };
 
-const deleteUser = async (id) => {
-  const result = await Swal.fire({
-    title: "Are you sure? <br> <i class='fa-solid fa-trash-can'></i>",
-    text: "This action cannot be undone! The data will be permanently deleted!",
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonColor: "#ea5455",
-    cancelButtonColor: "#6CC9CF",
-    confirmButtonText: "Yes, Proceed!",
-    cancelButtonText: "Cancel",
-  });
+// const deleteUser = async (id) => {
+//   const result = await Swal.fire({
+//     title: "Are you sure? <br> <i class='fa-solid fa-trash-can'></i>",
+//     text: "This action cannot be undone! The data will be permanently deleted!",
+//     icon: "warning",
+//     showCancelButton: true,
+//     confirmButtonColor: "#ea5455",
+//     cancelButtonColor: "#6CC9CF",
+//     confirmButtonText: "Yes, Proceed!",
+//     cancelButtonText: "Cancel",
+//   });
 
-  if (result.isConfirmed) {
-    router.delete(route("users.destroy", id), {
-      preserveScroll: true,
-      onSuccess: () => {
-        toast.success("user deleted successfully", {
-          theme: "colored",
-          type: "success",
-        });
-        fetchData();
-        widgetData.value[0].value = widgetData.value[0].value - 1;
-      },
-      onError: (errors) => {
-        toast.error("An error occurred while deleting the user.", {
-          theme: "colored",
-          type: "error",
-        });
-      },
-    });
-  }
-};
+//   if (result.isConfirmed) {
+//     router.delete(route("users.destroy", id), {
+//       preserveScroll: true,
+//       onSuccess: () => {
+//         toast.success("user deleted successfully", {
+//           theme: "colored",
+//           type: "success",
+//         });
+//         fetchData();
+//         widgetData.value[0].value = widgetData.value[0].value - 1;
+//       },
+//       onError: (errors) => {
+//         toast.error("An error occurred while deleting the user.", {
+//           theme: "colored",
+//           type: "error",
+//         });
+//       },
+//     });
+//   }
+// };
 
 const detailUser = async (id) => {
   router.visit(route("users.show", id));
@@ -292,5 +322,32 @@ const resolveUserRoleVariant = (role) => {
     default:
       return { color: "secondary" };
   }
+};
+
+const isDeleteDialogOpen = ref(false);
+const selectedUserId = ref(null);
+const deleteUser = (id) => {
+  selectedUserId.value = id;
+  isDeleteDialogOpen.value = true;
+};
+const confirmDeleteUser = async () => {
+  if (!selectedUserId.value) return;
+
+  router.delete(route("users.destroy", selectedUserId.value), {
+    preserveScroll: true,
+    onSuccess: () => {
+      toast.success("User deleted successfully", { theme: "colored" });
+      fetchData();
+      widgetData.value[0].value -= 1;
+    },
+    onError: () => {
+      toast.error("An error occurred while deleting the user.", {
+        theme: "colored",
+      });
+    },
+  });
+
+  isDeleteDialogOpen.value = false;
+  selectedUserId.value = null;
 };
 </script>
