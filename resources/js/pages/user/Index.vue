@@ -4,103 +4,142 @@
     <section>
       <!-- 👉 Widgets -->
 
-      <VCard class="mb-6">
-        <VCardText class="border-bottom pt-24 pb-1 mb-5">
-          <h4 class="text-header">User Account</h4>
-        </VCardText>
-        <VCardText class="d-flex flex-wrap gap-4 border-bottom">
-          <div class="me-3 d-flex gap-3">
-            <AppSelect
-              :model-value="itemsPerPage"
-              :items="[
-                { value: 10, title: '10' },
-                { value: 25, title: '25' },
-                { value: 50, title: '50' },
-                { value: 100, title: '100' },
-                { value: -1, title: 'All' },
-              ]"
-              style="inline-size: 6.25rem"
-              @update:model-value="itemsPerPage = parseInt($event, 10)"
-            />
-          </div>
-          <VSpacer />
+      <VCard class="mb-6 card-mobile">
+        <!-- mobile list -->
+        <div v-if="$vuetify.display.smAndDown">
+          <h4 class="text-header pt-24">User Accounts</h4>
 
-          <div
-            class="app-user-search-filter d-flex align-center flex-wrap gap-4"
-          >
-            <!-- 👉 Search  -->
-            <div style="inline-size: 15.625rem">
-              <AppTextField v-model="search" placeholder="Search User" />
-            </div>
-            <!-- 👉 Add user button -->
-            <VBtn
-              style="background: var(--v-background-gradient)"
-              prepend-icon="tabler-plus"
-              @click="isAddNewUserDrawerVisible = true"
+          <VList lines="two" density="compact" class="list-mobile mt-5">
+            <VListItem
+              v-for="item in userData.data"
+              :key="item.id"
+              class="border-b list-item"
             >
-              Add New User
-            </VBtn>
-          </div>
-        </VCardText>
-        <!-- SECTION datatable -->
-        <VDataTableServer
-          v-model:items-per-page="itemsPerPage"
-          v-model:page="page"
-          :items-length="userData.total"
-          :items-per-page-options="[
-            { value: 5, title: '5' },
-            { value: 10, title: '10' },
-            { value: -1, title: '$vuetify.dataFooter.itemsPerPageAll' },
-          ]"
-          :headers="headers"
-          :items="userData.data"
-          item-value="id"
-          class="text-no-wrap"
-          @update:options="updateOptions"
-        >
-          <!-- user -->
-          <template #item.user="{ item }">
-            <div class="d-flex align-center gap-x-4">
-              <VAvatar
-                size="34"
-                :variant="!item.avatar ? 'tonal' : undefined"
-                :color="
-                  !item.avatar
-                    ? resolveUserRoleVariant(item.role).color
-                    : undefined
-                "
+              <VListItemTitle class="font-weight-bold capitalize">
+                {{ item.name }}
+              </VListItemTitle>
+
+              <template #append>
+                <div class="d-flex align-center gap-2">
+                  <VAvatar
+                    size="32"
+                    :color="getRoleColor(item.role?.id)"
+                    variant="tonal"
+                  >
+                    <VIcon
+                      :icon="getRoleIcon(item.role?.id)"
+                      :color="getRoleColor(item.role?.id)"
+                      size="20"
+                    />
+                  </VAvatar>
+                  <span
+                    class="text-body-2 font-weight-medium text-grey-darken-1"
+                  >
+                    {{ item.role?.name ?? "Unknown" }}
+                  </span>
+                </div>
+              </template>
+            </VListItem>
+          </VList>
+        </div>
+        <!-- desktop -->
+        <div v-else>
+          <VCardText class="border-bottom pt-24 pb-1 mb-5">
+            <h4 class="text-header">User Account</h4>
+          </VCardText>
+          <VCardText class="d-flex flex-wrap gap-4 border-bottom">
+            <div class="me-3 d-flex gap-3">
+              <AppSelect
+                :model-value="itemsPerPage"
+                :items="[
+                  { value: 10, title: '10' },
+                  { value: 25, title: '25' },
+                  { value: 50, title: '50' },
+                  { value: 100, title: '100' },
+                  { value: -1, title: 'All' },
+                ]"
+                style="inline-size: 6.25rem"
+                @update:model-value="itemsPerPage = parseInt($event, 10)"
+              />
+            </div>
+            <VSpacer />
+
+            <div
+              class="app-user-search-filter d-flex align-center flex-wrap gap-4"
+            >
+              <!-- 👉 Search  -->
+              <div style="inline-size: 15.625rem">
+                <AppTextField v-model="search" placeholder="Search User" />
+              </div>
+              <!-- 👉 Add user button -->
+              <VBtn
+                style="background: var(--v-background-gradient)"
+                prepend-icon="tabler-plus"
+                @click="isAddNewUserDrawerVisible = true"
               >
-                <VImg v-if="item.avatar" :src="item.avatar" />
-                <span v-else>{{ avatarText(item.name) }}</span>
-              </VAvatar>
-              <div class="d-flex flex-column">
-                <h6 class="text-base">
-                  <Link :href="route('users.show', { id: item.id })">
-                    {{ item.name }}
-                  </Link>
-                </h6>
-                <div class="text-sm">
-                  {{ item.email }}
+                Add New User
+              </VBtn>
+            </div>
+          </VCardText>
+          <!-- SECTION datatable -->
+          <VDataTableServer
+            v-model:items-per-page="itemsPerPage"
+            v-model:page="page"
+            :items-length="userData.total"
+            :items-per-page-options="[
+              { value: 5, title: '5' },
+              { value: 10, title: '10' },
+              { value: -1, title: '$vuetify.dataFooter.itemsPerPageAll' },
+            ]"
+            :headers="headers"
+            :items="userData.data"
+            item-value="id"
+            class="text-no-wrap"
+            @update:options="updateOptions"
+          >
+            <!-- user -->
+            <template #item.user="{ item }">
+              <div class="d-flex align-center gap-x-4">
+                <VAvatar
+                  size="34"
+                  :variant="!item.avatar ? 'tonal' : undefined"
+                  :color="
+                    !item.avatar
+                      ? resolveUserRoleVariant(item.role).color
+                      : undefined
+                  "
+                >
+                  <VImg v-if="item.avatar" :src="item.avatar" />
+                  <span v-else>{{ avatarText(item.name) }}</span>
+                </VAvatar>
+                <div class="d-flex flex-column">
+                  <h6 class="text-base">
+                    <Link :href="route('users.show', { id: item.id })">
+                      {{ item.name }}
+                    </Link>
+                  </h6>
+                  <div class="text-sm">
+                    {{ item.email }}
+                  </div>
                 </div>
               </div>
-            </div>
-          </template>
+            </template>
 
-          <!-- Status -->
-          <template #item.status="{ item }">
-            <VChip
-              :color="resolveUserStatusVariant(item.status)"
-              size="small"
-              label
-              class="text-capitalize"
-            >
-              {{ item.status }}
-            </VChip>
-          </template>
+            <!-- Status -->
+            <template #item.status="{ item }">
+              <VChip
+                :color="resolveUserStatusVariant(item.status)"
+                size="small"
+                label
+                class="text-capitalize"
+              >
+                {{ item.status }}
+              </VChip>
+            </template>
 
-          <!-- Actions -->
-          <template #item.actions="{ item }">
-            <!-- <IconBtn @click="detailUser(item.id)">
+            <!-- Actions -->
+            <template #item.actions="{ item }">
+              <!-- <IconBtn @click="detailUser(item.id)">
               <VIcon icon="tabler-eye" />
             </IconBtn>
 
@@ -108,61 +147,47 @@
               <VIcon icon="tabler-pencil" />
             </IconBtn> -->
 
-            <IconBtn @click="deleteUser(item.id)">
-              <VIcon icon="tabler-trash" />
-            </IconBtn>
-          </template>
+              <IconBtn @click="deleteUser(item.id)">
+                <VIcon icon="tabler-trash" />
+              </IconBtn>
+            </template>
 
-          <!-- pagination -->
-          <template #bottom>
-            <TablePagination
-              v-model:page="page"
-              :items-per-page="itemsPerPage"
-              :total-items="userData.total"
-            />
-          </template>
+            <!-- pagination -->
+            <template #bottom>
+              <TablePagination
+                v-model:page="page"
+                :items-per-page="itemsPerPage"
+                :total-items="userData.total"
+              />
+            </template>
 
-          <!-- created at -->
-          <template #item.created_at="{ item }">
-            <span class="text-sm">{{ formatDate(item.created_at) }}</span>
-          </template>
+            <!-- created at -->
+            <template #item.created_at="{ item }">
+              <span class="text-sm">{{ formatDate(item.created_at) }}</span>
+            </template>
 
-          <!-- role -->
-          <template #item.role="{ item }">
-            <div class="d-flex align-center gap-1">
-              <img
-                v-if="item.role?.id === 1"
-                src="/images/super_admin.png"
-                width="30"
-                height="30"
-                alt="Admin"
-              />
-              <img
-                v-else-if="item.role?.id === 2"
-                src="/images/staff.svg"
-                width="16"
-                height="16"
-                alt="Staff"
-              />
-              <img
-                v-else-if="item.role?.id === 3"
-                src="/images/customer.svg"
-                width="16"
-                height="16"
-                alt="Customer"
-              />
-              <img
-                v-else-if="item.role?.id === 4"
-                src="/images/user.svg"
-                width="16"
-                height="16"
-                alt="User"
-              />
-              <span>{{ item.role?.name ?? "—" }}</span>
-            </div>
-          </template>
-        </VDataTableServer>
-        <!-- SECTION -->
+            <!-- role -->
+            <template #item.role="{ item }">
+              <div class="d-flex align-center gap-2">
+                <VAvatar
+                  size="32"
+                  :color="getRoleColor(item.role?.id)"
+                  variant="tonal"
+                >
+                  <VIcon
+                    :icon="getRoleIcon(item.role?.id)"
+                    :color="getRoleColor(item.role?.id)"
+                    size="20"
+                  />
+                </VAvatar>
+                <span class="text-body-2 font-weight-medium text-grey-darken-1">
+                  {{ item.role?.name ?? "-" }}
+                </span>
+              </div>
+            </template>
+          </VDataTableServer>
+          <!-- SECTION -->
+        </div>
       </VCard>
       <AddNewUserDrawer
         v-model:is-drawer-open="isAddNewUserDrawerVisible"
@@ -198,12 +223,11 @@
   </VDialog>
 </template>
 <script setup>
-import { Head, router, Link } from "@inertiajs/vue3";
+import AddNewUserDrawer from "@/pages/user/AddNewUserDrawer.vue";
+import { Head, Link, router } from "@inertiajs/vue3";
 import { debounce } from "lodash";
-import Swal from "sweetalert2";
 import { toast } from "vue3-toastify";
 import Layout from "../../layouts/blank.vue";
-import AddNewUserDrawer from "@/pages/user/AddNewUserDrawer.vue";
 
 const users = ref([]);
 const isAddNewUserDrawerVisible = ref(false);
@@ -349,5 +373,30 @@ const confirmDeleteUser = async () => {
 
   isDeleteDialogOpen.value = false;
   selectedUserId.value = null;
+};
+const getRoleIcon = (roleId) => {
+  switch (roleId) {
+    case 1:
+      return "tabler-device-laptop"; // Admin
+    case 2:
+      return "tabler-briefcase"; // Staff
+    case 3:
+      return "tabler-user"; // User
+    default:
+      return "tabler-question-mark";
+  }
+};
+
+const getRoleColor = (roleId) => {
+  switch (roleId) {
+    case 1:
+      return "secondary";
+    case 2:
+      return "success";
+    case 3:
+      return "warning";
+    default:
+      return "secondary";
+  }
 };
 </script>

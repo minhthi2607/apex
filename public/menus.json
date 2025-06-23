@@ -12,5 +12,32 @@
             "Staff",
             "Admin"
         ]
+    },
+    {
+        "key": "site-setting",
+        "name": "Site Setting",
+        "link": "site-settings",
+        "order": "10",
+        "parent_key": null,
+        "image": null,
+        "image_active": null,
+        "is_heading": false,
+        "roles": [
+            "Admin"
+        ]
+    },
+    {
+        "key": "profile",
+        "name": "Profile",
+        "link": "profile",
+        "order": "5",
+        "parent_key": null,
+        "image": "menus\/1750412965_users.svg",
+        "image_active": "menus\/1750412965_user-active1.png",
+        "is_heading": "0",
+        "roles": [
+            "Admin",
+            "User"
+        ]
     }
 ]

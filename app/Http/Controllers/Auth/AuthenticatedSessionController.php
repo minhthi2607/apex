@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -19,7 +20,10 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('auth/Login');
+        // return Inertia::render('auth/Login');
+        return Inertia::render('auth/Login', [
+            'welcomeText' => SiteSetting::get('login_welcome_text', 'Welcome to APEX GROUP'),
+        ]);
     }
 
     /**

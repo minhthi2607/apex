@@ -46,6 +46,8 @@ export const themes = {
     variables: {
       "background-gradient":
         "linear-gradient(83deg, #6143D4 18.24%, #1F88EE 77.96%)",
+
+      "light-blue": "#D8F9FF",
       "code-color": "#d400ff",
       "overlay-scrim-background": "#2F2B3D",
       "tooltip-background": "#2F2B3D",

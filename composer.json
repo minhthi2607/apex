@@ -17,6 +17,7 @@
     "laravel/framework": "^11.31",
     "laravel/sanctum": "^4.0",
     "laravel/tinker": "^2.9",
+    "simplesoftwareio/simple-qrcode": "^4.2",
     "spatie/laravel-permission": "^6.10",
     "tightenco/ziggy": "^2.4",
     "twilio/sdk": "^8.3"

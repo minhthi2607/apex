@@ -9,3 +9,4 @@ include_once 'Web/Notification.php';
 include_once 'Web/Permission.php';
 include_once 'Web/User.php';
 include_once 'Web/ApiLog.php';
+include_once 'Web/SiteSetting.php';

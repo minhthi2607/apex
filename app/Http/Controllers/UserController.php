@@ -1,14 +1,17 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Mail\SendGeneratedPasswordMail;
 use App\Models\User;
 use App\Models\UserMeta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
@@ -35,6 +38,7 @@ class UserController extends Controller
             'filters'  => $filters,
             'roles'    => Role::all(),
             'qty_user' => User::count(),
+            'currentUserRole' => auth()->user()->role_id,
         ]);
     }
 
@@ -67,7 +71,7 @@ class UserController extends Controller
             'username'           => 'nullable|unique:users',
             'phone'              => 'required|numeric|unique:users',
             'role'               => 'required',
-            'password'           => 'required',
+            // 'password'           => 'required',
             'profile_photo_path' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2000',
             'company'           => 'nullable',
             'position'          => 'nullable',
@@ -94,6 +98,8 @@ class UserController extends Controller
             $avatarPath = $request->file('profile_photo_path')->store('avatars', 'public');
         }
 
+        $rawPassword = $request->filled('password') ? $request->password : Str::random(10);
+
         $user = User::create([
             'name'               => $request->first_name . ' ' . $request->last_name,
             'first_name'         => $request->first_name,
@@ -101,7 +107,8 @@ class UserController extends Controller
             'username'           => $request->username,
             'email'              => $request->email,
             'phone'              => $request->phone,
-            'password'           => bcrypt($request->password),
+            // 'password'           => bcrypt($request->password),
+            'password'           => bcrypt($rawPassword),
             'company'            => $request->company,
             'position'           => $request->position,
             'profile_photo_path' => $avatarPath,
@@ -114,6 +121,12 @@ class UserController extends Controller
         $role = Role::find($request->role);
         if (! empty($role)) {
             $user->assignRole($role->name);
+        }
+
+        try {
+        Mail::to($user->email)->send(new SendGeneratedPasswordMail($user, $rawPassword));
+        } catch (\Throwable $th) {
+            \Log::error('Send email failed: ' . $th->getMessage());
         }
 
         if ($request->wantsJson()) {
@@ -154,7 +167,8 @@ class UserController extends Controller
         if (! empty($user->profile_photo_path)) {
             $user->profile_photo_path = asset('storage/' . $user->profile_photo_path);
         }
-        return Inertia::render('profile/profile', ['user' => $user]);
+        // return Inertia::render('profile/profile', ['user' => $user]);
+        return Inertia::render('profile/Profile', ['user' => $user]);
     }
 
     public function profileEdit()
@@ -284,5 +298,44 @@ class UserController extends Controller
         }
         $user->delete();
         return redirect()->back()->with('updated', 'user deleted successfully', );
+    }
+
+    public function updateProfile(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'first_name' => 'nullable|string|max:255',
+            'last_name' => 'nullable|string|max:255',
+            'position' => 'nullable|string|max:255',
+            'company' => 'nullable|string|max:255',
+            'company_web' => 'nullable|url|nullable',
+            'address' => 'nullable|string|max:500',
+            'phone' => 'nullable|string|max:50',
+            'email' => 'required|email',
+            'profile_photo_path' => 'nullable|image|max:2048', // max 2MB
+        ]);
+
+        // Upload profile photo if file exists
+        if ($request->hasFile('profile_photo_path')) {
+            $path = $request->file('profile_photo_path')->store('profile-photos', 'public');
+            $user->profile_photo_path = $path;
+        }
+
+        unset($validated['profile_photo_path']);
+            $user->name = ($request->first_name ?? '') . ' ' . ($request->last_name ?? '');
+
+        $user->update($validated);
+
+
+
+        return back()->with('success', 'Profile updated successfully');
+    }
+
+    public function qr($id)
+    {
+    $user = User::findOrFail($id);
+    $qrText = "User: {$user->id}, {$user->email}";
+
+    return response(QrCode::format('png')->size(200)->generate($qrText))
+        ->header('Content-Type', 'image/png');
     }
 }

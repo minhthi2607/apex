@@ -1,5 +1,5 @@
 <script setup>
-import { ref, h, onMounted } from "vue";
+import AppTextField from "@core/components/app-form-elements/AppTextField.vue";
 import { useGenerateImageVariant } from "@core/composable/useGenerateImageVariant";
 import authV2LoginIllustrationBorderedDark from "@images/pages/auth-v2-login-illustration-bordered-dark.png";
 import authV2LoginIllustrationBorderedLight from "@images/pages/auth-v2-login-illustration-bordered-light.png";
@@ -7,12 +7,8 @@ import authV2LoginIllustrationDark from "@images/pages/auth-v2-login-illustratio
 import authV2LoginIllustrationLight from "@images/pages/auth-v2-login-illustration-light.png";
 import authV2MaskDark from "@images/pages/misc-mask-dark.png";
 import authV2MaskLight from "@images/pages/misc-mask-light.png";
-import { VNodeRenderer } from "@layouts/components/VNodeRenderer";
-import { themeConfig } from "@themeConfig";
-import AppTextField from "@core/components/app-form-elements/AppTextField.vue";
-import { useForm, Head, Link } from "@inertiajs/vue3";
-import authV1BottomShape from "@images/svg/auth-v1-bottom-shape.svg?raw";
-import authV1TopShape from "@images/svg/auth-v1-top-shape.svg?raw";
+import { Head, Link, useForm } from "@inertiajs/vue3";
+import { onMounted, ref } from "vue";
 
 definePage({
   meta: {
@@ -26,6 +22,10 @@ onMounted(() => {
   setTimeout(() => {
     isLoading.value = false;
   }, 1500);
+});
+
+const props = defineProps({
+  welcomeText: String,
 });
 
 const form = useForm({
@@ -85,7 +85,7 @@ const authThemeMask = useGenerateImageVariant(authV2MaskLight, authV2MaskDark);
           </VCardTitle>
         </VCardItem>
         <VCardText>
-          <h3 class="text-h3 mb-1 text-center">Welcome to APEX GROUP</h3>
+          <h3 class="text-h3 mb-1 text-center">{{ welcomeText }}</h3>
           <p class="mb-0 text-center">
             Please sign in to your account and start the adventure
           </p>

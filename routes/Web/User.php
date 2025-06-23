@@ -13,4 +13,7 @@ Route::middleware([
     Route::put('password-update/{id}', [UserController::class, 'updatePassword'])->name('users.password-update');
     Route::get('profile', [UserController::class, 'profile'])->name('user.profile');
     Route::get('profile-edit', [UserController::class, 'profileEdit'])->name('user.profile-edit');
+    Route::post('profile/update/{user}', [UserController::class, 'updateProfile'])->name('user.profile.update');
+Route::get('/qr/{id}', [UserController::class, 'qr'])->name('user.qr');
+
 });
