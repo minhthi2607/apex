@@ -13,5 +13,8 @@
         "view-menu",
         "view-permission",
         "view-theme-option"
+    ],
+    "User": [
+        "view-menu"
     ]
 }

@@ -61,8 +61,9 @@ class RegisteredUserController extends Controller
             'company' => $request->company,
             'position' => $request->position,
             'phone' => $request->phone,
+            'role_id' => 3, //user
         ]);
-
+        $user->assignRole('User');
         event(new Registered($user));
 
         Auth::login($user);

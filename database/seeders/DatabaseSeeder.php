@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             MenuSeeder::class,
             AuthSeeder::class,
+            SiteSettingSeeder::class
         ]);
     }
 }

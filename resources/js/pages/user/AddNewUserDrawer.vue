@@ -13,6 +13,7 @@ const props = defineProps({
     required: true,
   },
   roles: Object,
+  currenUserRole: Number,
 });
 
 const emit = defineEmits(["update:isDrawerOpen", "userData"]);
@@ -33,12 +34,23 @@ const password = ref();
 const refInputEl = ref();
 const isPasswordVisible = ref(false);
 
+// const roleItems = computed(() => {
+//   return props.roles
+//     ? Object.values(props.roles).map((role) => ({
+//         title: role.name,
+//         value: role.id,
+//       }))
+//     : [];
+// });
+
 const roleItems = computed(() => {
   return props.roles
-    ? Object.values(props.roles).map((role) => ({
-        title: role.name,
-        value: role.id,
-      }))
+    ? Object.values(props.roles)
+        .filter((role) => [1, 2].includes(role.id)) // Admin & staff
+        .map((role) => ({
+          title: role.name,
+          value: role.id,
+        }))
     : [];
 });
 
@@ -57,6 +69,15 @@ const closeNavigationDrawer = () => {
   });
 };
 
+const generateRandomPassword = (length = 8) => {
+  const chars =
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  return Array.from(
+    { length },
+    () => chars[Math.floor(Math.random() * chars.length)]
+  ).join("");
+};
+
 const onSubmit = () => {
   refForm.value?.validate().then(async ({ valid }) => {
     if (valid) {
@@ -67,7 +88,7 @@ const onSubmit = () => {
       formData.append("role", role.value);
       formData.append("phone", phone.value);
       formData.append("email", email.value);
-      formData.append("password", password.value);
+      // formData.append("password", password.value);
       formData.append("company", company.value);
       formData.append("company_web", company_web.value);
       formData.append("address", address.value);
@@ -76,6 +97,8 @@ const onSubmit = () => {
       // if (refInputEl.value.files[0]) {
       //   formData.append("profile_photo_path", refInputEl.value.files[0]);
       // }
+      const generatedPassword = generateRandomPassword();
+      formData.append("password", generatedPassword);
 
       try {
         const response = await axios.post(route("users.store"), formData, {
@@ -248,7 +271,7 @@ const resetAvatar = () => {
               </VCol>
 
               <!-- Company -->
-              <VCol cols="12" class="pb-0">
+              <VCol cols="12" class="pb-0" v-if="props.currentUserRole !== 2">
                 <AppTextField
                   v-model="company"
                   :rules="[requiredValidator]"
@@ -258,7 +281,7 @@ const resetAvatar = () => {
               </VCol>
 
               <!-- Company web-->
-              <VCol cols="12" class="pb-0">
+              <VCol cols="12" class="pb-0" v-if="props.currentUserRole !== 2">
                 <AppTextField
                   v-model="company_web"
                   :rules="[requiredValidator]"
@@ -268,7 +291,7 @@ const resetAvatar = () => {
               </VCol>
 
               <!-- Address-->
-              <VCol cols="12" class="pb-0">
+              <VCol cols="12" class="pb-0" v-if="props.currentUserRole !== 2">
                 <AppTextField
                   v-model="address"
                   :rules="[requiredValidator]"
@@ -298,7 +321,7 @@ const resetAvatar = () => {
               </VCol>
 
               <!-- 👉 Password -->
-              <VCol cols="12" class="pb-0">
+              <!-- <VCol cols="12" class="pb-0">
                 <AppTextField
                   v-model="password"
                   label="Password"
@@ -311,7 +334,7 @@ const resetAvatar = () => {
                   autocomplete="on"
                   @click:append-inner="isPasswordVisible = !isPasswordVisible"
                 />
-              </VCol>
+              </VCol> -->
 
               <!-- 👉 Contact -->
               <VCol cols="12" class="pb-0">
